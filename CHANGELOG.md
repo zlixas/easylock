@@ -5,6 +5,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Security
+- Updated `serde_json` to 1.0.157 (RUSTSEC-2026-0649, RUSTSEC-2026-0650, RUSTSEC-2026-0659), `cookie` to 0.18.4
+  (RUSTSEC-2026-0594) and `url` to 2.5.9 (RUSTSEC-2026-0592).
+
+### Fixed
+- The command-line tests no longer fail at random with "Broken pipe" when a command exits before it reads its input.
+
 ## [0.3.0] - 2026-11-18
 
 ### Performance
