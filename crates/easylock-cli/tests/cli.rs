@@ -1,6 +1,6 @@
 //! Black-box tests that drive the built `easylock` binary over stdin/stdout.
 
-use std::io::Write;
+use std::io::{ErrorKind, Write};
 use std::process::{Command, Stdio};
 
 fn run(args: &[&str], stdin: &[u8]) -> (String, String, bool) {
@@ -11,7 +11,11 @@ fn run(args: &[&str], stdin: &[u8]) -> (String, String, bool) {
         .stderr(Stdio::piped())
         .spawn()
         .expect("spawn");
-    child.stdin.take().unwrap().write_all(stdin).unwrap();
+    // A command that rejects its arguments may exit before it reads stdin, which
+    // breaks the pipe. The tests judge the output and the exit status instead.
+    if let Err(e) = child.stdin.take().unwrap().write_all(stdin) {
+        assert_eq!(e.kind(), ErrorKind::BrokenPipe, "write stdin: {e}");
+    }
     let out = child.wait_with_output().unwrap();
     (
         String::from_utf8_lossy(&out.stdout).into_owned(),
